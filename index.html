@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bio-OS</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0f0a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#0a0f0a;color:#f2efe6;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:430px;margin:0 auto;padding-bottom:86px}
+  .hero{position:relative;min-height:340px;background:url('hero.webp') center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,10,.05) 40%,rgba(10,15,10,.92) 88%)}
+  .hero>*{position:relative;z-index:1}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#e0a83c;font-weight:700}
+  h1{font-size:38px;line-height:1.05;margin:8px 0 16px;font-weight:800}
+  .search{width:100%;padding:16px 20px;border-radius:999px;border:none;font-size:16px;background:#fff;color:#111;outline:none}
+  section{padding:20px 22px 4px}
+  h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9db29a;margin-bottom:6px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #22301f;cursor:pointer;min-height:44px}
+  .row b{font-size:17px;display:block}
+  .row small{color:#9db29a;font-size:13px;display:block;margin-top:2px}
+  .ev{font-size:11px;letter-spacing:.12em;font-weight:800;white-space:nowrap}
+  .ev.strong{color:#7fc97f}.ev.mixed{color:#e0a83c}.ev.traditional{color:#c9b48a}.ev.unknown{color:#8a8a8a}
+  .scale{display:flex;gap:8px}
+  .scale button{width:40px;height:40px;border-radius:50%;border:1.5px solid #33452f;background:transparent;color:#9db29a;font-size:14px;cursor:pointer}
+  .scale button.on{background:#e0a83c;border-color:#e0a83c;color:#111;font-weight:800}
+  .tick{width:30px;height:30px;border-radius:9px;border:1.5px solid #33452f;display:flex;align-items:center;justify-content:center;color:transparent;font-weight:800;flex:none}
+  .tick.on{background:#e0a83c;border-color:#e0a83c;color:#111}
+  .cta{width:calc(100% - 44px);margin:20px 22px 6px;padding:17px;border:none;border-radius:16px;background:#e0a83c;color:#111;font-size:16px;font-weight:800;cursor:pointer}
+  .cta.done{background:#22301f;color:#7fc97f}
+  .big{font-size:76px;font-weight:800;line-height:1}
+  .muted{color:#9db29a;font-size:14px;line-height:1.5}
+  .badge{display:inline-block;padding:7px 13px;border:1px solid #33452f;border-radius:999px;font-size:13px;margin:4px 4px 0 0}
+  .badge.earned{border-color:#e0a83c;color:#e0a83c}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:rgba(10,15,10,.96);border-top:1px solid #22301f;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+  nav button{flex:1;background:none;border:none;color:#9db29a;font-size:13px;font-weight:700;cursor:pointer;padding:8px 0}
+  nav button.on{color:#e0a83c}
+  .tab{display:none}.tab.on{display:block}
+  .detail{background:#111a10;border:1px solid #22301f;border-radius:16px;padding:16px;margin:6px 0 14px;font-size:14px;line-height:1.55}
+  .detail .lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9db29a;margin-top:10px}
+  .seg{display:flex;gap:8px;margin:10px 0}
+  .seg button{flex:1;padding:12px;border-radius:12px;border:1.5px solid #33452f;background:transparent;color:#9db29a;font-weight:700;cursor:pointer}
+  .seg button.on{border-color:#e0a83c;color:#e0a83c}
+  textarea{width:100%;background:#111a10;border:1px solid #22301f;border-radius:12px;color:#f2efe6;padding:13px;font-size:15px;min-height:56px;resize:vertical}
+  .fine{padding:18px 22px;color:#6f826c;font-size:12px;line-height:1.5}
+*{transition:opacity .25s ease,transform .25s ease}button:active{transform:scale(.98)}body{letter-spacing:-.01em}h1,h2{letter-spacing:-.02em}@media(prefers-reduced-motion:reduce){*{transition:none}}</style>
+</head>
+<body>
+
+<div class="tab on" id="tab-today">
+  <div class="hero">
+    <div class="kicker">Bio-OS · Your body, your season</div>
+    <h1 id="heroTitle">Dry skin?<br>Start here.</h1>
+    <input class="search" id="search" placeholder="Search a symptom" autocomplete="off">
+  </div>
+  <section>
+    <h2>Paired remedies · educational</h2>
+    <div id="pairs"></div>
+    <p class="muted" style="margin-top:10px">Evidence labels on every remedy. Safety flags shown. Not instead of your doctor.</p>
+  </section>
+  <section>
+    <h2>60-second check-in</h2>
+    <div class="seg" id="locSeg">
+      <button data-loc="Toronto" class="on">Toronto</button>
+      <button data-loc="Lagos">Lagos</button>
+    </div>
+    <div id="scales"></div>
+    <h2 style="margin-top:18px">Remedies used today</h2>
+    <div id="used"></div>
+    <h2 style="margin-top:18px">One line</h2>
+    <textarea id="note" placeholder="How does your body feel today?"></textarea>
+  </section>
+  <button class="cta" id="logBtn">Log today</button>
+  <p class="fine">Your record stays on this device. Evidence labels come from published research; your logged record stays separate from them.</p>
+</div>
+
+<div class="tab" id="tab-remedies">
+  <section style="padding-top:34px">
+    <div class="kicker">Remedy library</div>
+    <h1 style="font-size:32px">What pairs with what</h1>
+    <div id="library"></div>
+  </section>
+  <p class="fine">Educational only. Traditional means long traditional use without human trials proving it. Check safety flags and interactions before use, and keep your doctor in the loop for diagnosed conditions.</p>
+</div>
+
+<div class="tab" id="tab-season">
+  <section style="padding-top:34px">
+    <div class="kicker">Your season</div>
+    <h1 style="font-size:32px">Winter streak</h1>
+    <div class="big" id="streakNum">0</div>
+    <p class="muted" id="streakText">days logged in a row. Log today to start.</p>
+    <div id="badges" style="margin-top:14px"></div>
+    <h2 style="margin-top:26px">Weekly read</h2><div id="weekly"></div><h2 style="margin-top:26px">Your record</h2>
+    <div id="record"></div>
+  </section>
+  <section><h2>History</h2><div id="history"></div></section><button class="cta" id="exportBtn">Export my data</button>
+  <p class="fine">Community crew unlocks later. Your logs now are the record it will be built on.</p>
+</div>
+
+<nav>
+  <button data-tab="today" class="on">Today</button>
+  <button data-tab="remedies">Remedies</button>
+  <button data-tab="season">Season</button>
+</nav>
+
+<script>
+const REMEDIES=[
+ {id:'shea',name:'Shea butter, unrefined',for:['dry skin','eczema','skin barrier'],ev:'traditional',note:'Barrier support in dry air. Long traditional use; no human trials proving it for eczema.',safety:'Patch test first. Nut allergy caution.',lagos:'Market, unrefined',toronto:'African grocers'},
+ {id:'oat',name:'Oat soak',for:['itchy skin','dry skin','eczema'],ev:'mixed',note:'Colloidal oatmeal calms itch for many people; some clinical support for dry, itchy skin.',safety:'Generally gentle. Stop if irritation rises.',lagos:'Pharmacies, supermarkets',toronto:'Pharmacies, bulk stores'},
+ {id:'aloe',name:'Aloe vera gel',for:['dry skin','sunburn','skin barrier'],ev:'mixed',note:'Some evidence for burns and skin hydration. Eczema benefit unproven.',safety:'Patch test. Avoid on deep wounds.',lagos:'Fresh leaf, markets',toronto:'Grocers, pharmacies'},
+ {id:'neem',name:'Neem leaf rinse',for:['itchy scalp','dandruff','scalp'],ev:'traditional',note:'Long traditional use for scalp. Human evidence is thin.',safety:'Patch test. Can dry hair out if overused.',lagos:'Fresh leaves, markets',toronto:'South Asian grocers, online'},
+ {id:'teatree',name:'Tea tree oil',for:['acne','dandruff','scalp'],ev:'mixed',note:'Some trials show help for mild acne and dandruff shampoo. Slower than standard treatments.',safety:'Always dilute. Never swallow. Patch test.',lagos:'Pharmacies',toronto:'Pharmacies, health stores'},
+ {id:'mullein',name:'Mullein tea',for:['cough','breathing','chest congestion'],ev:'traditional',note:'Traditional respiratory herb. No human trials for the tea.',safety:'Strain well, fine hairs irritate. Breathing trouble means see a doctor.',lagos:'Herbal sellers, online',toronto:'Health stores, online'},
+ {id:'ginger',name:'Ginger',for:['nausea','digestion','travel sickness'],ev:'mixed',note:'Real but mixed human evidence for nausea, strongest in pregnancy and motion contexts.',safety:'Can interact with blood thinners. Moderation in pregnancy, ask your doctor.',lagos:'Everywhere, fresh',toronto:'Everywhere, fresh'},
+ {id:'peppermint',name:'Peppermint oil',for:['ibs','bloating','digestion'],ev:'mixed',note:'Enteric-coated capsules have real trial support for IBS symptoms.',safety:'Capsules, not loose oil by mouth. Reflux caution.',lagos:'Pharmacies, online',toronto:'Pharmacies, health stores'},
+ {id:'curcumin',name:'Turmeric / curcumin',for:['joint pain','knee pain','inflammation'],ev:'mixed',note:'Some trials show modest help for knee osteoarthritis pain. Absorption is the weak point.',safety:'Blood thinner and gallstone caution.',lagos:'Markets, fresh or powder',toronto:'Grocers, health stores'},
+ {id:'hibiscus',name:'Hibiscus (zobo)',for:['blood pressure'],ev:'mixed',note:'Some trials show modest blood pressure lowering. Not a replacement for prescribed medication.',safety:'Can add to blood pressure medication effect. Tell your doctor.',lagos:'Markets, dried flowers',toronto:'African and Caribbean grocers'},
+ {id:'bitterleaf',name:'Bitter leaf',for:['blood sugar'],ev:'traditional',note:'Wide traditional use. No human trials in people with diabetes proving effect.',safety:'Never adjust diabetes medication around it. Doctor first.',lagos:'Markets, fresh',toronto:'African grocers, frozen'},
+ {id:'magnesium',name:'Magnesium',for:['sleep','cramps'],ev:'mixed',note:'Thin, mixed evidence for sleep quality. Helps most when levels are low.',safety:'Kidney issues and some antibiotics interact. Ask a pharmacist.',lagos:'Pharmacies',toronto:'Pharmacies'},
+ {id:'valerian',name:'Valerian root',for:['sleep','anxiety'],ev:'mixed',note:'Mixed trial results for sleep. Effects, if any, are mild.',safety:'Do not combine with sedatives or alcohol.',lagos:'Herbal sellers, online',toronto:'Health stores'},
+ {id:'honey',name:'Honey',for:['cough','sore throat'],ev:'mixed',note:'Trials in children show honey eases night cough about as well as common cough syrups.',safety:'Never for babies under 12 months.',lagos:'Markets, raw honey',toronto:'Grocers, raw honey'},
+ {id:'chamomile',name:'Chamomile tea',for:['sleep','anxiety','digestion'],ev:'mixed',note:'Mild calming effect in some trials. Gentle, not a sedative.',safety:'Ragweed allergy caution.',lagos:'Supermarkets, pharmacies',toronto:'Grocers, tea shops'},
+ {id:'ashwagandha',name:'Ashwagandha',for:['stress','sleep','energy'],ev:'mixed',note:'Several trials show reduced stress scores. Quality varies by product.',safety:'Pregnancy avoid. Thyroid and sedative interactions.',lagos:'Health stores, online',toronto:'Health stores'},
+ {id:'coconut',name:'Coconut oil',for:['hair','dry skin','scalp'],ev:'traditional',note:'Traditional hair and skin use. Some evidence it reduces hair protein loss.',safety:'Can clog pores on acne-prone skin.',lagos:'Markets, cold-pressed',toronto:'Grocers'},
+ {id:'moringa',name:'Moringa leaf',for:['energy','nutrition'],ev:'traditional',note:'Nutrient-dense leaf, long traditional use. Clinical claims unproven.',safety:'Leaf in food amounts generally fine. Root and bark avoid in pregnancy.',lagos:'Markets, fresh or powder',toronto:'African grocers, powder'},
+ {id:'blackseed',name:'Black seed (nigella)',for:['allergy','inflammation'],ev:'mixed',note:'Early trials for allergy symptoms. Evidence still small.',safety:'Blood pressure and blood sugar medication interactions.',lagos:'Herbal sellers, markets',toronto:'Health stores, online'}
+];
+const SCALES=[['skin','Skin'],['scalp','Hair and scalp'],['energy','Energy'],['sleep','Sleep'],['breathing','Breathing and nose'],['digestion','Digestion']];
+const store={
+  get(){try{return JSON.parse(localStorage.getItem('bioos')||'{"checkins":[]}')}catch(e){return{checkins:[]}}},
+  set(d){localStorage.setItem('bioos',JSON.stringify(d))}
+};
+const today=()=>new Date().toISOString().slice(0,10);
+let draft={date:today(),loc:'Toronto',scores:{},used:[],note:''};
+let openId=null;
+
+function evLabel(r){return `<span class="ev ${r.ev}">${r.ev.toUpperCase()}</span>`}
+function recordCount(id){return store.get().checkins.filter(c=>c.used&&c.used.includes(id)).length}
+function remedyRow(r){
+  const open=openId===r.id;
+  return `<div class="row" onclick="toggleDetail('${r.id}')"><div><b>${r.name}</b><small>For ${r.for.join(', ')}</small></div>${evLabel(r)}</div>`+
+  (open?`<div class="detail">${r.note}<div class="lbl">Safety</div>${r.safety}<div class="lbl">Where to find it · Lagos</div>${r.lagos}<div class="lbl">Where to find it · Toronto</div>${r.toronto}<div class="lbl">Your record</div>Logged ${recordCount(r.id)} time${recordCount(r.id)===1?'':'s'}. Kept separate from the evidence label.</div>`:'');
+}
+function toggleDetail(id){openId=openId===id?null:id;renderPairs();renderLibrary()}
+function renderPairs(){
+  const q=
+function renderWeekly(){
+  const cs=store.get().checkins.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const last7=cs.slice(-7);
+  const el=document.getElementById('weekly');
+  if(!last7.length){el.innerHTML='<p class="muted">Log a few days and your weekly read appears here: averages, best and roughest days, what you used most.</p>';}
+  else{
+    const avg=k=>{const v=last7.map(c=>c.scores&&c.scores[k]).filter(x=>typeof x==='number');return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—'};
+    const usedCount={};last7.forEach(c=>(c.used||[]).forEach(u=>usedCount[u]=(usedCount[u]||0)+1));
+    const top=Object.entries(usedCount).sort((a,b)=>b[1]-a[1])[0];
+    const topName=top?((REMEDIES.find(r=>r.id===top[0])||{}).name||top[0]):null;
+    el.innerHTML=SCALES.map(([k,label])=>`<div class="row" style="cursor:default"><div><b>${label}</b></div><span class="muted">${avg(k)} / 3</span></div>`).join('')
+      +(topName?`<p class="muted" style="margin-top:10px">Most used this week: ${topName} (${top[1]}x). Pattern-spotting, not proof.</p>`:'');
+  }
+  const hist=document.getElementById('history');
+  hist.innerHTML=cs.length?cs.slice().reverse().slice(0,14).map(c=>{
+    const sc=SCALES.map(([k,l])=>c.scores&&typeof c.scores[k]==='number'?`${l.split(' ')[0]} ${c.scores[k]}`:null).filter(Boolean).join(' · ');
+    return `<div class="row" style="cursor:default"><div><b>${c.date}</b><small>${c.loc||''}${sc?' · '+sc:''}${c.note?' · '+c.note:''}</small></div></div>`;
+  }).join(''):'<p class="muted">No check-ins yet.</p>';
+}
+
+document.getElementById('search').value.trim().toLowerCase();
+  const list=q?REMEDIES.filter(r=>r.name.toLowerCase().includes(q)||r.for.some(f=>f.includes(q))):REMEDIES.slice(0,3);
+  document.getElementById('pairs').innerHTML=list.length?list.map(remedyRow).join(''):'<p class="muted" style="padding:14px 0">No pairing in the library yet for that. Try dry skin, scalp, sleep, nausea.</p>';
+}
+function renderLibrary(){document.getElementById('library').innerHTML=REMEDIES.map(remedyRow).join('')}
+function renderScales(){
+  document.getElementById('scales').innerHTML=SCALES.map(([k,label])=>
+   `<div class="row" style="cursor:default"><div><b>${label}</b><small>0 rough · 3 great</small></div><div class="scale">${[0,1,2,3].map(n=>`<button class="${draft.scores[k]===n?'on':''}" onclick="setScore('${k}',${n})">${n}</button>`).join('')}</div></div>`).join('');
+}
+function setScore(k,n){draft.scores[k]=n;renderScales()}
+function renderUsed(){
+  document.getElementById('used').innerHTML=REMEDIES.map(r=>
+   `<div class="row" onclick="toggleUsed('${r.id}')"><div><b>${r.name}</b></div><span class="tick ${draft.used.includes(r.id)?'on':''}">✓</span></div>`).join('');
+}
+function toggleUsed(id){draft.used=draft.used.includes(id)?draft.used.filter(x=>x!==id):[...draft.used,id];renderUsed()}
+function streak(){
+  const days=new Set(store.get().checkins.map(c=>c.date));
+  let s=0,d=new Date();
+  if(!days.has(today()))d.setDate(d.getDate()-1);
+  while(days.has(d.toISOString().slice(0,10))){s++;d.setDate(d.getDate()-1)}
+  return s;
+}
+function renderSeason(){
+  const s=streak(),total=store.get().checkins.length;
+  document.getElementById('streakNum').textContent=s;
+  document.getElementById('streakText').textContent=s?`day${s===1?'':'s'} logged in a row · ${total} total check-in${total===1?'':'s'}. Community crew unlocks later.`:'days logged in a row. Log today to start.';
+  document.getElementById('badges').innerHTML=[[7,'7-day logger'],[14,'Two weeks strong'],[30,'Winter badge'],[90,'Full season']].map(([n,label])=>`<span class="badge ${s>=n?'earned':''}">${label} · ${n}</span>`).join('');
+  const rec=REMEDIES.map(r=>[r,recordCount(r.id)]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('record').innerHTML=rec.length?rec.map(([r,n])=>`<div class="row" style="cursor:default"><div><b>${r.name}</b></div><span class="muted">${n} log${n===1?'':'s'}</span></div>`).join(''):'<p class="muted">Nothing logged yet. Your first check-in starts the record.</p>';
+  const logged=store.get().checkins.some(c=>c.date===today());
+  const btn=document.getElementById('logBtn');
+  btn.textContent=logged?'Logged today ✓ · tap to update':'Log today';
+  btn.classList.toggle('done',logged);
+}
+
+function renderWeekly(){
+  const cs=store.get().checkins.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const last7=cs.slice(-7);
+  const el=document.getElementById('weekly');
+  if(!last7.length){el.innerHTML='<p class="muted">Log a few days and your weekly read appears here: averages, best and roughest days, what you used most.</p>';}
+  else{
+    const avg=k=>{const v=last7.map(c=>c.scores&&c.scores[k]).filter(x=>typeof x==='number');return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—'};
+    const usedCount={};last7.forEach(c=>(c.used||[]).forEach(u=>usedCount[u]=(usedCount[u]||0)+1));
+    const top=Object.entries(usedCount).sort((a,b)=>b[1]-a[1])[0];
+    const topName=top?((REMEDIES.find(r=>r.id===top[0])||{}).name||top[0]):null;
+    el.innerHTML=SCALES.map(([k,label])=>`<div class="row" style="cursor:default"><div><b>${label}</b></div><span class="muted">${avg(k)} / 3</span></div>`).join('')
+      +(topName?`<p class="muted" style="margin-top:10px">Most used this week: ${topName} (${top[1]}x). Pattern-spotting, not proof.</p>`:'');
+  }
+  const hist=document.getElementById('history');
+  hist.innerHTML=cs.length?cs.slice().reverse().slice(0,14).map(c=>{
+    const sc=SCALES.map(([k,l])=>c.scores&&typeof c.scores[k]==='number'?`${l.split(' ')[0]} ${c.scores[k]}`:null).filter(Boolean).join(' · ');
+    return `<div class="row" style="cursor:default"><div><b>${c.date}</b><small>${c.loc||''}${sc?' · '+sc:''}${c.note?' · '+c.note:''}</small></div></div>`;
+  }).join(''):'<p class="muted">No check-ins yet.</p>';
+}
+
+document.getElementById('search').addEventListener('input',renderPairs);
+document.querySelectorAll('#locSeg button').forEach(b=>b.onclick=()=>{draft.loc=b.dataset.loc;document.querySelectorAll('#locSeg button').forEach(x=>x.classList.toggle('on',x===b))});
+document.getElementById('logBtn').onclick=()=>{
+  draft.note=document.getElementById('note').value;
+  const d=store.get();
+  d.checkins=d.checkins.filter(c=>c.date!==today());
+  d.checkins.push({...draft});
+  store.set(d);renderSeason();renderPairs();renderLibrary();renderWeekly();
+  document.getElementById('logBtn').textContent='Logged today ✓';
+};
+document.getElementById('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(store.get(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bio-os-export.json';a.click();
+};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));
+  window.scrollTo(0,0);
+});
+(function init(){
+  const existing=store.get().checkins.find(c=>c.date===today());
+  if(existing){draft={...existing};document.getElementById('note').value=existing.note||'';
+    document.querySelectorAll('#locSeg button').forEach(x=>x.classList.toggle('on',x.dataset.loc===existing.loc));}
+  renderPairs();renderLibrary();renderScales();renderUsed();renderSeason();renderWeekly();
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
